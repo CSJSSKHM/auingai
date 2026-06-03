@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>人工智能安全 | AI SECURITY POSTER — Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wght@100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #131313;
+    --surface-low: #1c1b1b;
+    --surface: #201f1f;
+    --surface-high: #353534;
+    --on-surface: #e5e2e1;
+    --primary: #39ff14;
+    --primary-dim: #2ae500;
+    --on-primary: #022100;
+    --secondary: #00e0ff;
+    --on-secondary: #001f25;
+    --danger: #c50015;
+    --outline: #85967c;
+    --outline-variant: #3c4b35;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--on-surface);
+    font-family: 'Noto Sans TC', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* ── Slide Container ── */
+  #slideshow {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding: 48px 72px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* ── Backgrounds ── */
+  .halftone-bg {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(57,255,20,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+  .corner-tag {
+    position: absolute;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    opacity: 0.4;
+    text-transform: uppercase;
+  }
+  .corner-tag.tl { top: 20px; left: 24px; }
+  .corner-tag.tr { top: 20px; right: 24px; text-align: right; }
+  .corner-tag.bl { bottom: 20px; left: 24px; }
+  .corner-tag.br { bottom: 20px; right: 24px; text-align: right; }
+
+  /* ── Typography ── */
+  .font-mono { font-family: 'Space Mono', monospace; }
+  .font-display { font-family: 'Anybody', sans-serif; font-weight: 900; font-style: italic; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border: 2px solid var(--on-surface);
+    margin-bottom: 16px;
+  }
+  .tag.primary { background: var(--primary); color: var(--on-primary); border-color: var(--on-primary); }
+  .tag.secondary { background: var(--secondary); color: var(--on-secondary); border-color: var(--on-secondary); }
+  .tag.danger { background: var(--danger); color: #fff; border-color: #fff; }
+  .tag.outline { background: transparent; color: var(--on-surface); }
+
+  h1.display {
+    font-family: 'Anybody', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  h2.headline {
+    font-family: 'Anybody', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    font-size: clamp(32px, 4.5vw, 56px);
+    line-height: 1.0;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .body-text {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: clamp(15px, 1.5vw, 20px);
+    line-height: 1.75;
+    color: #d0cdc9;
+  }
+  .body-text strong { color: var(--on-surface); }
+
+  /* ── Boxes / Cards ── */
+  .box {
+    border: 3px solid var(--on-surface);
+    padding: 20px 24px;
+    background: var(--surface-low);
+    box-shadow: 6px 6px 0 0 rgba(0,0,0,1);
+  }
+  .box.neon { box-shadow: 6px 6px 0 0 var(--primary); border-color: var(--primary); }
+  .box.cyan  { box-shadow: 6px 6px 0 0 var(--secondary); border-color: var(--secondary); }
+  .box.red   { box-shadow: 6px 6px 0 0 var(--danger); border-color: var(--danger); }
+
+  .highlight-bar {
+    display: inline;
+    background: var(--primary);
+    color: var(--on-primary);
+    padding: 0 6px;
+    font-weight: 900;
+  }
+  .highlight-bar.cyan { background: var(--secondary); color: var(--on-secondary); }
+  .highlight-bar.red  { background: var(--danger); color: #fff; }
+
+  /* ── Divider ── */
+  .divider { width: 100%; height: 3px; background: var(--on-surface); margin: 20px 0; }
+  .divider.primary { background: var(--primary); }
+
+  /* ── Two Column ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; width: 100%; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; width: 100%; }
+
+  /* ── Image ── */
+  .img-box {
+    border: 4px solid var(--on-surface);
+    box-shadow: 8px 8px 0 0 rgba(0,0,0,1);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .img-box img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ── Bullet list ── */
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .bullet-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: clamp(14px, 1.4vw, 18px);
+    line-height: 1.6;
+    color: #d0cdc9;
+  }
+  .bullet-list li::before {
+    content: '▶';
+    color: var(--primary);
+    flex-shrink: 0;
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  /* ── Graffiti tags (decorative) ── */
+  .graffiti {
+    font-family: 'Anybody', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    border: 4px solid var(--on-surface);
+    padding: 6px 18px;
+    box-shadow: 6px 6px 0 0 rgba(0,0,0,1);
+    line-height: 1;
+    display: inline-block;
+    font-size: clamp(18px, 2vw, 28px);
+  }
+
+  /* ── Navigation ── */
+  #nav {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 999;
+    background: rgba(19,19,19,0.85);
+    border: 2px solid var(--outline);
+    padding: 10px 20px;
+    backdrop-filter: blur(8px);
+  }
+  #nav button {
+    background: none;
+    border: 2px solid var(--on-surface);
+    color: var(--on-surface);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 16px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.12s;
+  }
+  #nav button:hover { background: var(--primary); color: var(--on-primary); border-color: var(--on-primary); }
+  #slide-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--outline);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  /* ── Progress bar ── */
+  #progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--primary);
+    transition: width 0.3s ease;
+    z-index: 1000;
+  }
+
+  /* ── Slide-specific layouts ── */
+
+  /* SLIDE 1 — Title */
+  #s1 { background: var(--bg); }
+  #s1 .giant-title {
+    font-family: 'Anybody', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(64px, 10vw, 128px);
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+  #s1 .title-highlight {
+    display: block;
+    background: var(--primary);
+    color: var(--on-primary);
+    padding: 4px 12px;
+    width: fit-content;
+  }
+  #s1 .side-bar {
+    position: absolute;
+    right: 72px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  /* SLIDE 2 — Poster */
+  #s2 { flex-direction: row; gap: 48px; align-items: center; padding-top: 40px; padding-bottom: 80px; }
+
+  /* SLIDE 3 — Meaning */
+  #s3 { }
+
+  /* SLIDE 4 — Message */
+  #s4 { }
+
+  /* SLIDE 5 — Form */
+  #s5 { }
+
+  /* SLIDE 6 — AI Tools */
+  #s6 { }
+
+  /* SLIDE 7 — Prompt */
+  #s7 { flex-direction: row; gap: 40px; align-items: flex-start; padding-top: 40px; padding-bottom: 80px; }
+
+  /* SLIDE 8 — Difficulties */
+  #s8 { }
+
+  /* SLIDE 9 — Conclusion */
+  #s9 { background: var(--bg); justify-content: center; align-items: center; text-align: center; }
+
+  /* ── Prompt code block ── */
+  .code-block {
+    background: #0a0a0a;
+    border: 2px solid var(--primary);
+    border-left: 6px solid var(--primary);
+    padding: 18px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(12px, 1.1vw, 15px);
+    line-height: 1.7;
+    color: var(--primary);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* ── Animated glitch on title ── */
+  @keyframes glitch {
+    0%,100% { text-shadow: none; }
+    92%      { text-shadow: none; }
+    93%      { text-shadow: 8px 0 var(--primary), -8px 0 var(--danger); }
+    95%      { text-shadow: none; }
+    97%      { text-shadow: -6px 0 var(--secondary), 6px 0 var(--danger); }
+    99%      { text-shadow: none; }
+  }
+  .glitch-anim { animation: glitch 4s infinite; }
+
+  /* ── Floating decoration ── */
+  .float-tag {
+    position: absolute;
+    font-family: 'Anybody', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    border: 3px solid var(--on-surface);
+    padding: 4px 14px;
+    opacity: 0.18;
+    pointer-events: none;
+    font-size: clamp(16px, 2vw, 24px);
+  }
+
+  /* ── Number badge ── */
+  .num-badge {
+    width: 40px; height: 40px;
+    border: 3px solid var(--primary);
+    color: var(--primary);
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 3px 3px 0 var(--primary);
+  }
+
+  /* ── Difficulty item ── */
+  .diff-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 2px solid var(--on-surface);
+    overflow: hidden;
+  }
+  .diff-problem {
+    background: rgba(197,0,21,0.12);
+    border-right: 2px solid var(--on-surface);
+    padding: 14px 18px;
+  }
+  .diff-solution {
+    background: rgba(57,255,20,0.07);
+    padding: 14px 18px;
+  }
+  .diff-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .diff-label.problem { color: var(--danger); }
+  .diff-label.solution { color: var(--primary); }
+  .diff-text { font-size: clamp(13px, 1.2vw, 16px); line-height: 1.5; color: #d0cdc9; }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div id="slideshow">
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 1 — TITLE -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide active" id="s1">
+    <div class="halftone-bg"></div>
+    <div class="float-tag" style="top:12%; left:55%; transform:rotate(-8deg)">FAKE NEWS</div>
+    <div class="float-tag" style="bottom:18%; right:8%; transform:rotate(6deg); color:var(--secondary)">CYBER BULLYING</div>
+    <div class="float-tag" style="top:60%; left:48%; transform:rotate(3deg); color:var(--danger)">DEEPFAKE</div>
+
+    <span class="tag outline" style="margin-bottom:24px;">作品報告 / Artwork Presentation</span>
+
+    <div class="giant-title glitch-anim">
+      <span class="title-highlight">人工智能</span>
+      安全
+    </div>
+
+    <div style="margin-top:24px; display:flex; flex-direction:column; gap:12px;">
+      <div class="divider primary" style="width:320px;"></div>
+      <p class="font-mono" style="font-size:14px; letter-spacing:0.12em; color:var(--outline); text-transform:uppercase;">
+        AI Security Poster — Presentation Report
+      </p>
+      <p class="font-mono" style="font-size:13px; color:var(--outline); letter-spacing:0.08em;">
+        守護國家安全 · 由你我做起
+      </p>
+    </div>
+
+    <div class="side-bar">
+      <div class="box neon" style="padding:12px 20px; text-align:center;">
+        <p class="font-mono" style="font-size:11px; color:var(--primary); letter-spacing:0.1em;">TOOL USED</p>
+        <p style="font-family:'Anybody',sans-serif; font-weight:900; font-size:22px; color:var(--on-surface);">GPT-Image-2</p>
+      </div>
+      <div class="box" style="padding:12px 20px; text-align:center;">
+        <p class="font-mono" style="font-size:11px; color:var(--outline); letter-spacing:0.1em;">STYLE</p>
+        <p style="font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:18px;">漫畫塗鴉風</p>
+      </div>
+      <div class="box red" style="padding:12px 20px; text-align:center;">
+        <p class="font-mono" style="font-size:11px; color:var(--danger); letter-spacing:0.1em;">TOPIC</p>
+        <p style="font-family:'Anybody',sans-serif; font-weight:900; font-size:16px; color:var(--on-surface);">AI SAFETY</p>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">← / → to navigate · Space to advance</div>
+    <div class="corner-tag br">01 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 2 — POSTER SHOWCASE -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="halftone-bg"></div>
+
+    <!-- Left: text -->
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:20px; min-width:0;">
+      <span class="tag secondary">作品展示</span>
+      <h2 class="headline" style="color:var(--on-surface);">The<br/><span style="color:var(--secondary);">Artwork</span></h2>
+      <div class="divider" style="width:200px;"></div>
+      <p class="body-text">
+        題目：<strong>人工智能安全</strong><br/>
+        副題：守護國家安全，由你我做起<br/>
+        風格：漫畫塗鴉（Comic Graffiti）
+      </p>
+      <div class="box cyan" style="max-width:360px;">
+        <p class="font-mono" style="font-size:11px; color:var(--secondary); letter-spacing:0.1em; margin-bottom:8px;">POSTER OVERVIEW</p>
+        <ul class="bullet-list">
+          <li>左側：展示 AI 濫用的危害</li>
+          <li>中央：人工智能安全護盾</li>
+          <li>右側：負責任地使用 AI</li>
+          <li>底部：八大安全領域圖標</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right: poster image -->
+    <div class="img-box" style="height:calc(100vh - 140px); width:auto; aspect-ratio:3/4; box-shadow:12px 12px 0 0 var(--secondary);">
+      <img src="https://lh3.googleusercontent.com/d/1YmrCt4ZnNW-CmFXW5nbN7Od7gKXE6tlK=w1200"
+           alt="人工智能安全海報"
+           style="width:100%; height:100%; object-fit:contain; background:#0a0a0a;"/>
+    </div>
+
+    <div class="corner-tag bl">Artwork Showcase</div>
+    <div class="corner-tag br">02 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 3 — MEANING / 作品想表達的意思 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="halftone-bg"></div>
+
+    <span class="tag danger">作品想表達的意思</span>
+    <h2 class="headline" style="margin-bottom:8px;">
+      科技是雙面刃<br/>
+      <span style="color:var(--primary);">選擇決定未來</span>
+    </h2>
+    <div class="divider primary" style="width:280px; margin-bottom:24px;"></div>
+
+    <div class="two-col" style="align-items:stretch;">
+      <!-- Left: danger side -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="graffiti" style="color:var(--danger); border-color:var(--danger); box-shadow:4px 4px 0 var(--danger); font-size:20px;">
+          ⚠ AI 濫用的陰暗面
+        </div>
+        <div class="box red" style="flex:1;">
+          <ul class="bullet-list">
+            <li>AI 換臉技術（Deepfake）可將任何人的臉孔置入虛假影片，令受害者百口莫辯</li>
+            <li>虛假影像於網絡瘋傳，引發<strong>網絡欺凌（Cyber Bullying）</strong>及心理創傷</li>
+            <li>AI 生成假新聞（Fake News），誤導大眾，破壞社會信任</li>
+            <li>這不是科幻，而是當下正在發生的真實傷害</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Right: hope side -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="graffiti" style="color:var(--primary); border-color:var(--primary); box-shadow:4px 4px 0 var(--primary); font-size:20px;">
+          ✦ 溫暖的藍光——希望
+        </div>
+        <div class="box neon" style="flex:1;">
+          <ul class="bullet-list">
+            <li>科技沒有溫度，但<strong>使用科技的人有</strong></li>
+            <li>轉發前多花一秒<strong>核實真偽</strong>，就是對網絡生態的貢獻</li>
+            <li>尊重他人私隱，<strong>拒絕將 AI 當成武器</strong></li>
+            <li>我們的<strong>價值觀</strong>，決定科技帶我們走向何方</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">Meaning of the Artwork</div>
+    <div class="corner-tag br">03 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 4 — MESSAGE / 希望帶出的訊息 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="halftone-bg"></div>
+    <div class="float-tag" style="bottom:60px; right:60px; transform:rotate(-4deg); opacity:0.12; font-size:32px;">TRUTH MATTERS</div>
+
+    <span class="tag primary">希望帶出的訊息</span>
+    <h2 class="headline" style="margin-bottom:20px;">
+      守護數碼家園<br/>
+      <span style="color:var(--secondary);">從每一次點擊開始</span>
+    </h2>
+    <div class="divider" style="width:240px; margin-bottom:20px;"></div>
+
+    <div style="display:flex; gap:32px; width:100%; align-items:flex-start;">
+      <!-- Quote box -->
+      <div class="box cyan" style="flex:1.2; padding:24px 28px; position:relative;">
+        <p class="font-mono" style="font-size:11px; color:var(--secondary); letter-spacing:0.1em; margin-bottom:14px;">CORE MESSAGE</p>
+        <p class="body-text" style="font-size:clamp(14px,1.4vw,18px); line-height:1.8; font-style:italic; color:var(--on-surface);">
+          「科技決定了我們能走多快，<br/>
+          但我們的<span class="highlight-bar cyan">價值觀</span>，<br/>
+          決定了我們能走多遠。」
+        </p>
+        <div style="margin-top:20px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="tag primary" style="margin:0;">核實資訊</span>
+          <span class="tag secondary" style="margin:0;">尊重私隱</span>
+          <span class="tag outline" style="margin:0;">善用AI</span>
+          <span class="tag danger" style="margin:0;">拒絕欺凌</span>
+        </div>
+      </div>
+
+      <!-- Three pillars -->
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <div class="num-badge">01</div>
+          <div>
+            <p style="font-weight:700; font-size:clamp(15px,1.4vw,18px); margin-bottom:4px;">守護國家安全，始於手中螢幕</p>
+            <p class="body-text" style="font-size:clamp(13px,1.1vw,15px);">宏大的安全責任，源自每一次負責任的網絡行為</p>
+          </div>
+        </div>
+        <div class="divider" style="margin:4px 0; opacity:0.3;"></div>
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <div class="num-badge">02</div>
+          <div>
+            <p style="font-weight:700; font-size:clamp(15px,1.4vw,18px); margin-bottom:4px;">同理心是最強的防護盾</p>
+            <p class="body-text" style="font-size:clamp(13px,1.1vw,15px);">在傷害發生前，以善良和理解守護彼此</p>
+          </div>
+        </div>
+        <div class="divider" style="margin:4px 0; opacity:0.3;"></div>
+        <div style="display:flex; gap:14px; align-items:flex-start;">
+          <div class="num-badge">03</div>
+          <div>
+            <p style="font-weight:700; font-size:clamp(15px,1.4vw,18px); margin-bottom:4px;">共建安全、互信的數碼家園</p>
+            <p class="body-text" style="font-size:clamp(13px,1.1vw,15px);">你我的選擇，塑造整個數碼社會的未來</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">Message to Convey</div>
+    <div class="corner-tag br">04 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 5 — FORM OF EXPRESSION / 表達形式 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="halftone-bg"></div>
+
+    <span class="tag outline">作品的表達形式</span>
+    <h2 class="headline" style="margin-bottom:6px;">
+      漫畫塗鴉風格<br/>
+      <span style="color:var(--primary);">Comic Graffiti Style</span>
+    </h2>
+    <div class="divider primary" style="width:260px; margin-bottom:22px;"></div>
+
+    <div class="three-col">
+      <div class="box neon" style="padding:18px;">
+        <p class="font-mono" style="font-size:10px; color:var(--primary); letter-spacing:0.12em; margin-bottom:10px;">視覺對比 / CONTRAST</p>
+        <p style="font-weight:700; font-size:clamp(15px,1.3vw,18px); margin-bottom:8px;">左暗右亮</p>
+        <p class="body-text" style="font-size:clamp(12px,1.1vw,15px);">
+          左側暗色調代表 AI 濫用的危險；右側明亮藍色調代表負責任使用的希望，形成強烈視覺對比
+        </p>
+      </div>
+
+      <div class="box cyan" style="padding:18px;">
+        <p class="font-mono" style="font-size:10px; color:var(--secondary); letter-spacing:0.12em; margin-bottom:10px;">風格選擇 / STYLE</p>
+        <p style="font-weight:700; font-size:clamp(15px,1.3vw,18px); margin-bottom:8px;">漫畫塗鴉</p>
+        <p class="body-text" style="font-size:clamp(12px,1.1vw,15px);">
+          手繪感漫畫插圖配合塗鴉字體，貼近青少年受眾，使嚴肅主題更易親近和共鳴
+        </p>
+      </div>
+
+      <div class="box red" style="padding:18px;">
+        <p class="font-mono" style="font-size:10px; color:var(--danger); letter-spacing:0.12em; margin-bottom:10px;">敘事結構 / NARRATIVE</p>
+        <p style="font-weight:700; font-size:clamp(15px,1.3vw,18px); margin-bottom:8px;">問題→解決</p>
+        <p class="body-text" style="font-size:clamp(12px,1.1vw,15px);">
+          上半部展示問題（假新聞、換臉欺凌），下方呈現解決方案，中央護盾象徵保護
+        </p>
+      </div>
+
+      <div class="box" style="padding:18px;">
+        <p class="font-mono" style="font-size:10px; color:var(--outline); letter-spacing:0.12em; margin-bottom:10px;">角色設計 / CHARACTERS</p>
+        <p style="font-weight:700; font-size:clamp(15px,1.3vw,18px); margin-bottom:8px;">可代入感</p>
+        <p class="body-text" style="font-size:clamp(12px,1.1vw,15px);">
+          以青少年漫畫角色呈現受害者及正面行為，讓觀眾產生認同感，引發情感共鳴
+        </p>
+      </div>
+
+      <div class="box" style="padding:18px;">
+        <p class="font-mono" style="font-size:10px; color:var(--outline); letter-spacing:0.12em; margin-bottom:10px;">文字運用 / TEXT</p>
+        <p style="font-weight:700; font-size:clamp(15px,1.3vw,18px); margin-bottom:8px;">中英夾雜</p>
+        <p class="body-text" style="font-size:clamp(12px,1.1vw,15px);">
+          同時使用中文及英文關鍵詞（FAKE NEWS, Cyber Bullying），提升資訊辨識度及衝擊感
+        </p>
+      </div>
+
+      <div class="box" style="padding:18px;">
+        <p class="font-mono" style="font-size:10px; color:var(--outline); letter-spacing:0.12em; margin-bottom:10px;">圖標系統 / ICONS</p>
+        <p style="font-weight:700; font-size:clamp(15px,1.3vw,18px); margin-bottom:8px;">八大安全</p>
+        <p class="body-text" style="font-size:clamp(12px,1.1vw,15px);">
+          底部八大國家安全領域圖標呼應「國家安全教育」框架，將個人行為連結至宏觀安全概念
+        </p>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">Form of Expression</div>
+    <div class="corner-tag br">05 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 6 — AI TOOLS / 使用的AI工具 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="halftone-bg"></div>
+
+    <span class="tag primary">製作使用的AI工具</span>
+    <h2 class="headline" style="margin-bottom:6px;">
+      AI Tools<br/>
+      <span style="color:var(--primary);">Used in Creation</span>
+    </h2>
+    <div class="divider primary" style="width:240px; margin-bottom:22px;"></div>
+
+    <div style="display:flex; gap:32px; width:100%; align-items:flex-start;">
+      <!-- Main tool card -->
+      <div style="flex:1.3; display:flex; flex-direction:column; gap:16px;">
+        <div class="box neon" style="padding:24px;">
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+            <div style="width:56px; height:56px; background:var(--primary); border:3px solid var(--on-primary); display:flex; align-items:center; justify-content:center; font-family:'Anybody',sans-serif; font-weight:900; font-size:13px; color:var(--on-primary); text-align:center; line-height:1.2;">GPT<br/>IMG</div>
+            <div>
+              <p style="font-family:'Anybody',sans-serif; font-weight:900; font-size:clamp(20px,2vw,28px);">GPT-Image-2</p>
+              <p class="font-mono" style="font-size:11px; color:var(--primary); letter-spacing:0.08em;">OpenAI · Image Generation Model</p>
+            </div>
+          </div>
+          <ul class="bullet-list">
+            <li>OpenAI 最新的圖像生成模型（GPT-Image-2）</li>
+            <li>透過 ChatGPT 界面以自然語言描述需求</li>
+            <li>支援中文 prompt 輸入，理解複雜設計要求</li>
+            <li>可生成高解析度海報級別圖像</li>
+          </ul>
+        </div>
+
+        <div style="display:flex; gap:16px;">
+          <div class="box" style="flex:1; padding:16px;">
+            <p class="font-mono" style="font-size:10px; color:var(--outline); letter-spacing:0.1em; margin-bottom:8px;">INPUT</p>
+            <p style="font-weight:700; font-size:clamp(14px,1.2vw,17px);">文字 Prompt</p>
+            <p class="body-text" style="font-size:clamp(12px,1vw,14px);">以自然語言描述海報主題、風格及元素</p>
+          </div>
+          <div class="box" style="flex:1; padding:16px;">
+            <p class="font-mono" style="font-size:10px; color:var(--outline); letter-spacing:0.1em; margin-bottom:8px;">OUTPUT</p>
+            <p style="font-weight:700; font-size:clamp(14px,1.2vw,17px);">PNG 圖像</p>
+            <p class="body-text" style="font-size:clamp(12px,1vw,14px);">高質量漫畫塗鴉風格宣傳海報</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow -->
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <p class="font-mono" style="font-size:11px; color:var(--outline); letter-spacing:0.12em; text-transform:uppercase;">生成流程 / Workflow</p>
+
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="box" style="flex:1; padding:12px; text-align:center;">
+            <p style="font-weight:700; font-size:clamp(13px,1.1vw,16px);">① 構思主題</p>
+            <p class="body-text" style="font-size:12px;">確定核心訊息與目標受眾</p>
+          </div>
+        </div>
+        <div style="padding-left:20px; color:var(--primary); font-size:18px;">↓</div>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="box" style="flex:1; padding:12px; text-align:center;">
+            <p style="font-weight:700; font-size:clamp(13px,1.1vw,16px);">② 撰寫 Prompt</p>
+            <p class="body-text" style="font-size:12px;">用中文描述主題、風格與元素</p>
+          </div>
+        </div>
+        <div style="padding-left:20px; color:var(--primary); font-size:18px;">↓</div>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="box" style="flex:1; padding:12px; text-align:center;">
+            <p style="font-weight:700; font-size:clamp(13px,1.1vw,16px);">③ GPT-Image-2 生成</p>
+            <p class="body-text" style="font-size:12px;">AI 自動生成漫畫塗鴉風格海報</p>
+          </div>
+        </div>
+        <div style="padding-left:20px; color:var(--primary); font-size:18px;">↓</div>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="box neon" style="flex:1; padding:12px; text-align:center;">
+            <p style="font-weight:700; font-size:clamp(13px,1.1vw,16px);">④ 審視成品</p>
+            <p class="body-text" style="font-size:12px;">檢查文字準確性及視覺效果</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">AI Tools Used</div>
+    <div class="corner-tag br">06 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 7 — PROMPT SCREENSHOTS -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="halftone-bg"></div>
+
+    <!-- Left: prompt text + label -->
+    <div style="flex:1; display:flex; flex-direction:column; gap:16px; overflow:hidden; padding-bottom:60px;">
+      <span class="tag secondary">使用的 Prompt</span>
+      <h2 class="headline" style="font-size:clamp(24px,3vw,40px); margin-bottom:4px;">
+        The <span style="color:var(--secondary);">Prompt</span><br/>Used
+      </h2>
+      <div class="divider" style="width:180px; margin-bottom:4px;"></div>
+
+      <div class="code-block" style="font-size:clamp(12px,1.1vw,15px);">我想製作一張 poster，raise awareness
+有關國家安全中的「人工智能安全」，
+
+因為現今大家都喜歡使用 AI 拿真人
+的樣去生成圖片或影片，但有機會造成
+cyber BULLYINg 或 FAKE NEWS。
+
+當中使用漫畫塗鴉風。</div>
+
+      <div class="box" style="padding:14px 18px; margin-top:4px;">
+        <p class="font-mono" style="font-size:10px; color:var(--outline); letter-spacing:0.1em; margin-bottom:8px;">PROMPT ELEMENTS INCLUDED</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <span class="tag primary" style="margin:0; font-size:10px;">主題明確</span>
+          <span class="tag secondary" style="margin:0; font-size:10px;">目標受眾</span>
+          <span class="tag outline" style="margin:0; font-size:10px;">風格指定</span>
+          <span class="tag danger" style="margin:0; font-size:10px;">核心問題</span>
+        </div>
+      </div>
+
+      <p class="body-text" style="font-size:clamp(12px,1.1vw,14px); color:#888;">
+        Prompt 以中文撰寫，清晰說明海報目的、社會問題<br/>及藝術風格，GPT-Image-2 成功理解並生成。
+      </p>
+    </div>
+
+    <!-- Right: screenshots -->
+    <div style="flex:1.2; display:flex; flex-direction:column; gap:16px; overflow:hidden; padding-bottom:60px;">
+      <p class="font-mono" style="font-size:11px; color:var(--outline); letter-spacing:0.12em; text-transform:uppercase;">Prompt 製作截圖 / CAP</p>
+
+      <div style="display:flex; flex-direction:column; gap:12px; flex:1; overflow:hidden;">
+        <div class="img-box" style="flex:1; min-height:0; box-shadow:6px 6px 0 0 var(--secondary);">
+          <img src="https://lh3.googleusercontent.com/d/1gU-GOHSBFCxGDc8j6cyj6EK-Vm5zmfyk=w1000"
+               alt="Prompt 截圖 1 — WhatsApp 對話"
+               style="width:100%; height:100%; object-fit:cover; object-position:top;"/>
+        </div>
+        <div class="img-box" style="flex:1; min-height:0; box-shadow:6px 6px 0 0 var(--primary);">
+          <img src="https://lh3.googleusercontent.com/d/1IHTZlzVoTN9DHnNw0A_ihdPKw25ep7zJ=w1000"
+               alt="Prompt 截圖 2 — GPT 回應"
+               style="width:100%; height:100%; object-fit:cover; object-position:top;"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">Prompt &amp; Process Screenshots</div>
+    <div class="corner-tag br">07 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 8 — DIFFICULTIES / 遇到的困難及解決方法 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="halftone-bg"></div>
+
+    <span class="tag danger">遇到的困難及解決方法</span>
+    <h2 class="headline" style="margin-bottom:6px;">
+      Challenges &amp;<br/>
+      <span style="color:var(--primary);">Solutions</span>
+    </h2>
+    <div class="divider" style="width:220px; margin-bottom:18px;"></div>
+
+    <!-- Column headers -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:0; width:100%; margin-bottom:8px; padding:0 2px;">
+      <p class="font-mono" style="font-size:11px; color:var(--danger); letter-spacing:0.12em; text-transform:uppercase;">⚠ 困難 / Problem</p>
+      <p class="font-mono" style="font-size:11px; color:var(--primary); letter-spacing:0.12em; text-transform:uppercase;">✦ 解決方法 / Solution</p>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; width:100%;">
+
+      <div class="diff-item">
+        <div class="diff-problem">
+          <p class="diff-label problem">困難 01</p>
+          <p class="diff-text">AI 生成的海報內<strong style="color:#fff;">中文字體出現拼寫錯誤</strong>（如底部部分英文重複），影響專業感</p>
+        </div>
+        <div class="diff-solution">
+          <p class="diff-label solution">解決方法 01</p>
+          <p class="diff-text">以<strong style="color:var(--primary);">漫畫塗鴉風格</strong>為創作前提，部分文字瑕疵融入手繪感而不突兀；同時在呈現時主動說明，保持透明度</p>
+        </div>
+      </div>
+
+      <div class="diff-item">
+        <div class="diff-problem">
+          <p class="diff-label problem">困難 02</p>
+          <p class="diff-text">Prompt 過於簡短時，AI 生成結果<strong style="color:#fff;">元素分配不平衡</strong>，未能同時呈現「危害」與「正向行為」兩面</p>
+        </div>
+        <div class="diff-solution">
+          <p class="diff-label solution">解決方法 02</p>
+          <p class="diff-text">在 Prompt 中<strong style="color:var(--primary);">明確指定左右版面分配</strong>：左側呈現危害，右側呈現負責任使用，中央放置護盾圖案作連接</p>
+        </div>
+      </div>
+
+      <div class="diff-item">
+        <div class="diff-problem">
+          <p class="diff-label problem">困難 03</p>
+          <p class="diff-text">如何令嚴肅的<strong style="color:#fff;">國家安全主題</strong>貼近青少年，避免說教感，使受眾願意閱讀及反思</p>
+        </div>
+        <div class="diff-solution">
+          <p class="diff-label solution">解決方法 03</p>
+          <p class="diff-text">選用<strong style="color:var(--primary);">漫畫塗鴉風格</strong>，以青少年熟悉的視覺語言呈現訊息；加入可代入的角色（受害者、核實資訊的學生），引發情感共鳴</p>
+        </div>
+      </div>
+
+      <div class="diff-item">
+        <div class="diff-problem">
+          <p class="diff-label problem">困難 04</p>
+          <p class="diff-text">需要在<strong style="color:#fff;">單張海報</strong>內涵蓋八大國家安全領域、AI 濫用問題及正確使用方法，資訊量龐大</p>
+        </div>
+        <div class="diff-solution">
+          <p class="diff-label solution">解決方法 04</p>
+          <p class="diff-text">採用<strong style="color:var(--primary);">層次化視覺設計</strong>：標題→對比版面→核心訊息→行動呼籲，引導視線流動，使龐雜資訊井然有序</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="corner-tag bl">Challenges &amp; Solutions</div>
+    <div class="corner-tag br">08 / 09</div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 9 — CONCLUSION / 結語 -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s9">
+    <div class="halftone-bg"></div>
+    <div class="float-tag" style="top:10%; left:5%; transform:rotate(-10deg); opacity:0.15; font-size:28px;">AI SAFETY</div>
+    <div class="float-tag" style="bottom:15%; right:5%; transform:rotate(7deg); opacity:0.12; font-size:22px; color:var(--secondary);">PROTECT YOUR IMAGE</div>
+
+    <div style="max-width:800px; margin:0 auto; text-align:center;">
+      <span class="tag primary" style="margin-bottom:28px; display:inline-block;">結語 / Conclusion</span>
+
+      <h1 class="display glitch-anim" style="font-size:clamp(40px,6vw,80px); line-height:1.0; margin-bottom:24px;">
+        明辨真偽<br/>
+        <span style="color:var(--primary);">拒絕濫用 AI</span>
+      </h1>
+
+      <div class="divider primary" style="width:280px; margin:0 auto 24px;"></div>
+
+      <p class="body-text" style="font-size:clamp(15px,1.5vw,20px); max-width:640px; margin:0 auto 32px; line-height:1.9;">
+        科技沒有溫度，但使用科技的人有。<br/>
+        讓我們一起用<span class="highlight-bar">同理心</span>，守護彼此，<br/>
+        共建一個<span class="highlight-bar cyan">安全、互信</span>的數碼家園。
+      </p>
+
+      <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap;">
+        <div class="graffiti" style="color:var(--primary); border-color:var(--primary); box-shadow:4px 4px 0 var(--primary);">核實資訊</div>
+        <div class="graffiti" style="color:var(--secondary); border-color:var(--secondary); box-shadow:4px 4px 0 var(--secondary);">尊重私隱</div>
+        <div class="graffiti" style="color:var(--on-surface); border-color:var(--on-surface); box-shadow:4px 4px 0 rgba(0,0,0,1);">善用 AI</div>
+        <div class="graffiti" style="color:var(--danger); border-color:var(--danger); box-shadow:4px 4px 0 var(--danger);">拒絕欺凌</div>
+      </div>
+
+      <div style="margin-top:36px; border-top:2px solid var(--outline-variant); padding-top:20px;">
+        <p class="font-mono" style="font-size:12px; color:var(--outline); letter-spacing:0.12em; text-transform:uppercase;">
+          謝謝大家 · Thank You · 守護國家安全，從人工智能安全開始
+        </p>
+      </div>
+    </div>
+
+    <div class="corner-tag bl">Conclusion</div>
+    <div class="corner-tag br">09 / 09</div>
+  </div>
+
+</div><!-- /slideshow -->
+
+
+<!-- ── Navigation ── -->
+<div id="nav">
+  <button id="btn-prev" onclick="changeSlide(-1)">← PREV</button>
+  <span id="slide-counter">01 / 09</span>
+  <button id="btn-next" onclick="changeSlide(1)">NEXT →</button>
+</div>
+
+
+<script>
+  const TOTAL = 9;
+  let current = 1;
+
+  function goTo(n) {
+    const slides = document.querySelectorAll('.slide');
+    slides[current - 1].classList.remove('active');
+    current = Math.max(1, Math.min(TOTAL, n));
+    slides[current - 1].classList.add('active');
+    document.getElementById('slide-counter').textContent =
+      String(current).padStart(2,'0') + ' / ' + String(TOTAL).padStart(2,'0');
+    document.getElementById('progress').style.width =
+      ((current / TOTAL) * 100) + '%';
+  }
+
+  function changeSlide(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault(); changeSlide(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); changeSlide(-1);
+    } else if (e.key === 'Home') { goTo(1); }
+    else if (e.key === 'End')  { goTo(TOTAL); }
+  });
+
+  // Glitch animation on any h1.display
+  const glitchEls = document.querySelectorAll('.glitch-anim');
+  setInterval(() => {
+    glitchEls.forEach(el => {
+      if (Math.random() > 0.94) {
+        const rx = (Math.random() * 10).toFixed(1);
+        const bx = (Math.random() * 10).toFixed(1);
+        el.style.textShadow = `${rx}px 0 #39ff14, -${bx}px 0 #c50015`;
+        setTimeout(() => { el.style.textShadow = 'none'; }, 120);
+      }
+    });
+  }, 600);
+
+  // Init progress
+  goTo(1);
+</script>
+</body>
+</html>
